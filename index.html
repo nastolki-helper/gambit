@@ -8,108 +8,253 @@
 <script src="https://unpkg.com/chess.js@0.10.3/chess.min.js"></script>
 <style>
   :root{
-    --bg:#0f1523; --card:#1b2536; --card2:#22304a;
-    --green:#2dd46f; --green-d:#1ea655; --red:#ff5b6e; --red-d:#d63b4e;
-    --text:#eef3f8; --muted:#8ea0b8; --yellow:#ffc744; --purple:#a678ff;
+    --bg:#080b14;
+    --card:rgba(255,255,255,.045);
+    --card-solid:#131a2b;
+    --card2:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.09);
+    --gold:#f0c060;
+    --gold-d:#b98a2e;
+    --green:#3ddc84;
+    --green-d:#1f9d5a;
+    --red:#ff6478;
+    --red-d:#c93a50;
+    --text:#f2ecdf;
+    --muted:#8f9bb4;
+    --violet:#a78bfa;
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
-  #app{max-width:520px; margin:0 auto; padding:16px 16px 40px;}
-  h1.logo{text-align:center; font-size:28px; margin:18px 0 8px; letter-spacing:.5px;}
-  .sub{text-align:center; color:var(--muted); font-size:14px; margin-bottom:18px;}
-  .topbar{display:flex; gap:8px; justify-content:flex-start; margin-bottom:6px; flex-wrap:wrap;}
-  .pill{background:var(--card); border-radius:999px; padding:7px 14px; font-weight:700; font-size:14px;}
-  .pill.tap{cursor:pointer;}
-  .mbanner{display:flex; align-items:center; gap:12px; background:linear-gradient(90deg,#7b4dff,#a678ff);
-    color:#fff; border-radius:18px; padding:14px 18px; margin:22px 0 14px; font-weight:800;
-    box-shadow:0 4px 0 #5b2fd0;}
-  .mbanner .msmall{font-size:11px; text-transform:uppercase; opacity:.8; letter-spacing:.5px;}
-  .mbanner .mtitle{font-size:18px;}
-  .mbanner .micon{font-size:28px;}
-  .noderow{display:flex; flex-direction:column; align-items:center; margin:16px 0; width:max-content;}
-  .node{width:84px; height:84px; border-radius:50%; border:none; cursor:pointer;
-    font-size:34px; color:#fff; background:linear-gradient(180deg,#3ae07c,#2dd46f);
-    box-shadow:0 6px 0 var(--green-d), 0 10px 18px rgba(0,0,0,.35);}
-  .node:active{transform:translateY(3px); box-shadow:0 3px 0 var(--green-d);}
-  .node.done{background:linear-gradient(180deg,#ffc744,#f5b12e); box-shadow:0 6px 0 #c98c12;}
-  .node.locked{background:linear-gradient(180deg,#3a4a63,#2c3b57); box-shadow:0 6px 0 #1a2334;
-    filter:grayscale(1); opacity:.55;}
-  .nlabel{margin-top:8px; font-size:13px; font-weight:600; color:var(--text); text-align:center; max-width:150px;}
-  .nlabel small{display:block; color:var(--muted); font-weight:500;}
-  .btn{display:block; width:100%; padding:16px; margin:10px 0; border:none; border-radius:16px;
-    font-size:17px; font-weight:800; cursor:pointer; color:#fff; text-transform:uppercase; letter-spacing:.4px;
-    background:var(--green); box-shadow:0 4px 0 var(--green-d);}
-  .btn:active{transform:translateY(2px); box-shadow:0 2px 0 var(--green-d);}
-  .btn.red{background:var(--red); box-shadow:0 4px 0 var(--red-d);}
-  .btn.ghost{background:var(--card); box-shadow:0 4px 0 #101a2b; color:var(--muted);}
-  .card{background:var(--card); border-radius:20px; padding:18px; margin:14px 0;}
-  .petcard{display:flex; align-items:center; gap:14px; background:var(--card); border-radius:20px;
-    padding:16px 18px; margin:14px 0; cursor:pointer;}
-  .petface{font-size:40px; width:64px; height:64px; border-radius:18px; background:var(--card2);
-    display:flex; align-items:center; justify-content:center; flex:none;}
-  .petname{font-weight:800; font-size:16px;}
-  .petsub{color:var(--muted); font-size:13px; margin-top:2px;}
-  .lessonhead{margin-bottom:14px;}
-  .progressbar{height:12px; background:var(--card2); border-radius:999px; overflow:hidden; margin:10px 0;}
-  .progressfill{height:100%; background:var(--purple); border-radius:999px; transition:width .3s;}
-  .qtext{font-size:19px; font-weight:700; margin:16px 0;}
-  .fixstory{font-style:italic; color:#c9d6ea; background:var(--card2); border-radius:14px;
-    padding:12px 14px; margin:14px 0; font-size:15px;}
-  .fixstory .who{color:var(--yellow); font-weight:700; font-style:normal;}
-  .opt{display:block; width:100%; text-align:left; padding:14px 16px; margin:10px 0; cursor:pointer;
+  html,body{margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(167,139,250,.10), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(240,192,96,.07), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;
+  }
+  #app{max-width:520px; margin:0 auto; padding:16px 16px 48px;}
+
+  /* ---------- Шапка ---------- */
+  .topbar{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .pill{
+    background:var(--card); border:1px solid var(--line);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border-radius:999px; padding:8px 15px; font-weight:700; font-size:13.5px;
+    color:var(--text); letter-spacing:.2px;
+  }
+  .pill.gold{color:var(--gold);}
+  .pill.tap{cursor:pointer; transition:transform .15s, border-color .15s;}
+  .pill.tap:active{transform:scale(.95);}
+  h1.logo{
+    text-align:center; font-family:var(--serif); font-weight:800;
+    font-size:40px; margin:26px 0 4px; letter-spacing:2px;
+    background:linear-gradient(115deg,#f7d98c 10%,#f0c060 40%,#c99b3f 70%,#f5d488 95%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(240,192,96,.25);
+  }
+  .logo-knight{display:block; text-align:center; font-size:34px; margin-top:8px;
+    filter:drop-shadow(0 4px 14px rgba(240,192,96,.35));}
+  .sub{text-align:center; color:var(--muted); font-size:13.5px; margin:8px 0 20px; line-height:1.5;}
+
+  /* ---------- Тропа ---------- */
+  .mbanner{
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(100deg,rgba(167,139,250,.16),rgba(240,192,96,.10));
+    border:1px solid rgba(167,139,250,.28);
+    border-radius:20px; padding:15px 18px; margin:24px 0 6px;
+  }
+  .mbanner .micon{font-size:26px;}
+  .mbanner .msmall{font-size:10.5px; text-transform:uppercase; letter-spacing:1.4px; color:var(--violet); font-weight:800;}
+  .mbanner .mtitle{font-family:var(--serif); font-size:19px; font-weight:700; margin-top:2px;}
+
+  .path{position:relative; padding:18px 0 6px;}
+  .path::before{
+    content:""; position:absolute; left:50%; top:0; bottom:0; width:2px;
+    background-image:linear-gradient(rgba(240,192,96,.5) 40%, transparent 40%);
+    background-size:2px 14px; transform:translateX(-50%);
+  }
+  .noderow{display:flex; flex-direction:column; align-items:center; margin:26px 0; width:max-content; position:relative;}
+  .node{
+    width:92px; height:92px; border-radius:50%; border:none; cursor:pointer;
+    font-size:38px; color:#fff; position:relative; z-index:2;
+    background:radial-gradient(circle at 32% 28%, #57e896, #2fbf6e 60%, #1d9a55);
+    box-shadow:0 0 0 5px rgba(61,220,132,.14), 0 10px 26px rgba(0,0,0,.5), inset 0 -6px 12px rgba(0,0,0,.25);
+    transition:transform .18s;
+  }
+  .node:active{transform:scale(.93);}
+  .node.done{
+    background:radial-gradient(circle at 32% 28%, #ffe08f, #f0c060 60%, #c99b3f);
+    box-shadow:0 0 0 5px rgba(240,192,96,.16), 0 10px 26px rgba(0,0,0,.5), 0 0 26px rgba(240,192,96,.28), inset 0 -6px 12px rgba(0,0,0,.22);
+  }
+  .node.locked{
+    background:radial-gradient(circle at 32% 28%, #2c3852, #1d2740 65%);
+    box-shadow:0 0 0 5px rgba(255,255,255,.05), 0 10px 22px rgba(0,0,0,.4);
+    opacity:.75;
+  }
+  .nlabel{margin-top:10px; font-size:13.5px; font-weight:700; text-align:center; max-width:160px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:5px 12px;}
+  .nlabel small{display:block; color:var(--muted); font-weight:500; font-size:11.5px;}
+
+  /* ---------- Карточки ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-radius:22px; padding:20px; margin:16px 0;
+    box-shadow:0 12px 34px rgba(0,0,0,.35);
+  }
+  .petcard{
+    display:flex; align-items:center; gap:16px;
+    background:linear-gradient(100deg,rgba(240,192,96,.10),rgba(255,255,255,.03));
+    border:1px solid rgba(240,192,96,.25);
+    border-radius:22px; padding:16px 18px; margin:16px 0; cursor:pointer;
+    transition:transform .15s;
+  }
+  .petcard:active{transform:scale(.98);}
+  .petface{
+    font-size:40px; width:66px; height:66px; border-radius:20px;
+    background:radial-gradient(circle at 35% 30%, #2a3654, #1a2338);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; flex:none;
+    box-shadow:inset 0 -4px 10px rgba(0,0,0,.35);
+  }
+  .petname{font-weight:800; font-size:16.5px;}
+  .petsub{color:var(--muted); font-size:13px; margin-top:3px;}
+
+  /* ---------- Кнопки ---------- */
+  .btn{
+    display:block; width:100%; padding:17px; margin:12px 0; border:none; border-radius:18px;
+    font-size:15.5px; font-weight:800; cursor:pointer; color:#241a05; letter-spacing:.6px;
+    background:linear-gradient(180deg,#f7d98c,#e9b64f);
+    box-shadow:0 5px 0 #a97c22, 0 12px 26px rgba(240,192,96,.22);
+    transition:transform .12s, box-shadow .12s, filter .2s;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #a97c22;}
+  .btn.red{background:linear-gradient(180deg,#ff7d8f,#e84a60); color:#fff;
+    box-shadow:0 5px 0 #a3273c, 0 12px 26px rgba(232,74,96,.25);}
+  .btn.red:active{box-shadow:0 2px 0 #a3273c;}
+  .btn.green{background:linear-gradient(180deg,#52e795,#2fbf6e); color:#06240f;
+    box-shadow:0 5px 0 #1d7a45, 0 12px 26px rgba(61,220,132,.22);}
+  .btn.green:active{box-shadow:0 2px 0 #1d7a45;}
+  .btn.ghost{background:var(--card); border:1px solid var(--line); color:var(--muted);
+    box-shadow:none;}
+  .btn.ghost:active{transform:scale(.98);}
+  .btn.done-day{background:var(--card); border:1px solid var(--line); color:var(--muted); box-shadow:none;}
+
+  /* ---------- Допрос ---------- */
+  .lessonhead{margin-bottom:16px;}
+  .progressbar{height:10px; background:rgba(255,255,255,.07); border-radius:999px; overflow:hidden; margin:12px 0;}
+  .progressfill{height:100%; border-radius:999px; transition:width .35s ease;
+    background:linear-gradient(90deg,var(--violet),#d8b4fe);}
+  .qtext{font-size:19px; font-weight:800; margin:18px 0; line-height:1.4;}
+  .fixstory{
+    color:#d8deec; background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.22);
+    border-radius:16px; padding:14px 16px; margin:14px 0; font-size:15px; line-height:1.55;
+    font-style:italic;
+  }
+  .fixstory .who{color:var(--violet); font-weight:800; font-style:normal;}
+  .opt{
+    display:block; width:100%; text-align:left; padding:15px 17px; margin:10px 0; cursor:pointer;
     background:var(--card); color:var(--text); font-size:15px; font-weight:600;
-    border:2px solid #2c3b57; border-radius:16px; box-shadow:0 4px 0 #101a2b;}
-  .opt:active{transform:translateY(2px);}
-  .opt.right{border-color:var(--green); background:#12301f;}
-  .opt.wrong{border-color:var(--red); background:#331519;}
-  .board{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1/1;
-    border-radius:14px; overflow:hidden; margin:12px 0; user-select:none; touch-action:manipulation;}
-  .sq{display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;}
-  .sq.light{background:#e3ecc6;} .sq.dark{background:#6f935e;}
-  .sq.sel{outline:4px solid var(--yellow); outline-offset:-4px; z-index:2;}
-  .sq.target::after{content:""; width:26%; height:26%; border-radius:50%; background:rgba(20,40,20,.35); position:absolute;}
-  .sq.target.haspiece::after{width:88%; height:88%; background:none; border:4px solid rgba(255,60,80,.75); border-radius:50%;}
-  .sq.lastmv{box-shadow:inset 0 0 0 4px rgba(255,199,68,.65);}
-  .p{font-size:min(9vw,42px); line-height:1;}
-  .p.w{color:#fdfdf6; text-shadow:0 1px 3px rgba(0,0,0,.55);}
-  .p.b{color:#26313f; text-shadow:0 1px 2px rgba(255,255,255,.25);}
-  .turnhint{color:var(--muted); font-size:13px; text-align:center; margin-top:4px;}
-  .bossline{display:flex; align-items:center; gap:12px; margin:12px 0;}
-  .bossava{font-size:40px; width:64px; height:64px; border-radius:50%; background:var(--card2);
-    display:flex; align-items:center; justify-content:center; flex:none;}
-  .bossname{font-weight:800; font-size:17px;}
-  .bossquote{color:var(--muted); font-size:13px; font-style:italic;}
-  .fb{position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto;
-    background:var(--card); border-radius:20px 20px 0 0; padding:18px; z-index:10;
-    box-shadow:0 -10px 30px rgba(0,0,0,.5); animation:up .25s ease;}
-  .fb.ok{border-top:5px solid var(--green);} .fb.bad{border-top:5px solid var(--red);}
-  .fbtitle{font-size:20px; font-weight:800; margin-bottom:6px;}
-  .fbexp{color:var(--muted); font-size:14px; margin-bottom:14px;}
-  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    border:1.5px solid var(--line); border-radius:16px;
+    transition:border-color .15s, transform .1s;
+  }
+  .opt:active{transform:scale(.985);}
+  .opt.right{border-color:var(--green); background:rgba(61,220,132,.10); box-shadow:0 0 0 3px rgba(61,220,132,.12);}
+  .opt.wrong{border-color:var(--red); background:rgba(255,100,120,.10); animation:sh .3s;}
   .shake{animation:sh .3s;}
   @keyframes sh{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+  /* ---------- Доска ---------- */
+  .board-wrap{
+    background:linear-gradient(160deg,#3a2a17,#241708 55%,#1a1006);
+    border:1px solid rgba(240,192,96,.28);
+    border-radius:20px; padding:12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+    margin:14px 0;
+  }
+  .board{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1/1;
+    border-radius:10px; overflow:hidden; user-select:none; touch-action:manipulation;}
+  .sq{display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;}
+  .sq.light{background:linear-gradient(160deg,#f0d9b5,#e9cfa5);}
+  .sq.dark{background:linear-gradient(160deg,#b58863,#a1744e);}
+  .sq.sel::before{content:""; position:absolute; inset:0; background:rgba(240,192,96,.4); z-index:1;}
+  .sq.target::after{content:""; width:26%; height:26%; border-radius:50%; background:rgba(30,50,25,.35); position:absolute;}
+  .sq.target.haspiece::after{width:86%; height:86%; background:none; border:4px solid rgba(214,60,60,.8); border-radius:50%;}
+  .sq.lastmv::before{content:""; position:absolute; inset:0; background:rgba(240,192,96,.28); z-index:0;}
+  .coord{position:absolute; font-size:8.5px; font-weight:800; z-index:2; pointer-events:none; opacity:.85;}
+  .coord.rank{top:2px; left:3px;}
+  .coord.file{bottom:2px; right:4px;}
+  .sq.light .coord{color:#a1744e;}
+  .sq.dark .coord{color:#f0d9b5;}
+  .p{font-size:min(8.4vw,40px); line-height:1; position:relative; z-index:3;}
+  .p.w{color:#fbf6ea; text-shadow:0 2px 4px rgba(0,0,0,.5);}
+  .p.b{color:#221a12; text-shadow:0 1px 2px rgba(255,255,255,.3);}
+  .turnhint{color:var(--muted); font-size:13px; text-align:center; margin-top:6px; letter-spacing:.3px;}
+
+  /* ---------- Босс ---------- */
+  .bossline{display:flex; align-items:center; gap:14px; margin:12px 0;}
+  .bossava{
+    font-size:40px; width:70px; height:70px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2a3654, #161f35);
+    border:2px solid rgba(167,139,250,.4);
+    display:flex; align-items:center; justify-content:center; flex:none;
+    box-shadow:0 0 22px rgba(167,139,250,.18), inset 0 -4px 10px rgba(0,0,0,.35);
+  }
+  .bossname{font-weight:800; font-size:17.5px;}
+  .bossquote{color:var(--muted); font-size:13px; font-style:italic; line-height:1.5;}
+
+  /* ---------- Нижний лист ---------- */
+  .fb{
+    position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto;
+    background:rgba(19,26,43,.96); border-radius:24px 24px 0 0; padding:22px 20px 20px; z-index:10;
+    border:1px solid var(--line); border-bottom:none;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 -16px 50px rgba(0,0,0,.6);
+    animation:up .28s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .fb.ok{border-top:3px solid var(--green);} .fb.bad{border-top:3px solid var(--red);}
+  .fbtitle{font-size:21px; font-weight:800; margin-bottom:6px;}
+  .fb.ok .fbtitle{color:var(--green);} .fb.bad .fbtitle{color:var(--red);}
+  .fbexp{color:var(--muted); font-size:14.5px; margin-bottom:16px; line-height:1.55;}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+  /* ---------- Прочее ---------- */
   .center{text-align:center;}
-  .big{font-size:56px; margin:24px 0 8px;}
-  .moves{color:var(--muted); font-size:13px; margin:8px 0; font-family:ui-monospace,Menlo,monospace;}
-  .collgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0;}
-  .collcard{background:var(--card); border-radius:16px; padding:14px; text-align:center; position:relative;}
-  .collcard .ci{font-size:34px;}
-  .collcard .ct{font-weight:800; font-size:14px; margin-top:6px;}
-  .collcard .cx{color:var(--muted); font-size:12px; margin-top:4px;}
-  .collcard.locked{opacity:.45;}
-  .collcard.locked .ci::after{content:"\1F512"; position:absolute; top:8px; right:10px; font-size:14px;}
-  .newcard{color:var(--yellow); font-weight:800; font-size:12px; margin-top:6px;}
-  .ghost{will-change:transform; display:flex; align-items:center; justify-content:center; position:fixed;}
-  .fadeout{animation:capfade .3s ease forwards;}
-  @keyframes capfade{to{opacity:0; transform:scale(.35);}}
-  .sq.checked{box-shadow:inset 0 0 0 5px rgba(255,91,110,.9); animation:chkpulse .55s ease-in-out 2;}
-  @keyframes chkpulse{50%{box-shadow:inset 0 0 0 10px rgba(255,91,110,.3);}}
-  .sq.hintfrom{box-shadow:inset 0 0 0 4px rgba(45,212,111,.9); animation:hintpulse 1.3s ease-in-out infinite;}
-  @keyframes hintpulse{50%{box-shadow:inset 0 0 0 9px rgba(45,212,111,.3);}}
-  .sq.hintto::after{content:""; position:absolute; width:58%; height:58%; border-radius:50%;
-    border:4px dashed rgba(45,212,111,.9); animation:hintpulse 1.3s ease-in-out infinite;}
-  #board.shake{animation:sh .35s;}
+  .big{font-size:60px; margin:22px 0 10px; filter:drop-shadow(0 6px 18px rgba(240,192,96,.3));}
+  h2{font-family:var(--serif); margin:6px 0;}
+  .moves{color:var(--muted); font-size:13px; margin:10px 0; font-family:ui-monospace,Menlo,monospace;
+    background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; padding:10px 12px;}
+
+  /* ---------- Коллекция ---------- */
+  .collgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  .collcard{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:16px 12px; text-align:center; position:relative;
+  }
+  .collcard.unlocked{
+    background:linear-gradient(160deg,rgba(240,192,96,.10),rgba(255,255,255,.03));
+    border-color:rgba(240,192,96,.4);
+    box-shadow:0 0 24px rgba(240,192,96,.10);
+  }
+  .collcard .ci{font-size:36px;}
+  .collcard .ct{font-weight:800; font-size:14px; margin-top:8px;}
+  .collcard .cx{color:var(--muted); font-size:12px; margin-top:5px; line-height:1.45;}
+  .collcard.locked{opacity:.5;}
+  .collcard.locked .ci{filter:grayscale(1);}
+  .newcard{color:var(--gold); font-weight:800; font-size:11.5px; margin-top:8px; letter-spacing:1px;
+    animation:pulse 1.6s infinite;}
+  @keyframes pulse{50%{opacity:.45}}
+
+  .trophy-card{
+    background:linear-gradient(160deg,rgba(240,192,96,.14),rgba(255,255,255,.03));
+    border:1px solid rgba(240,192,96,.45); border-radius:18px;
+    box-shadow:0 0 30px rgba(240,192,96,.15);
+  }
+  .sparkle{position:fixed; font-size:18px; z-index:50; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg); opacity:0;}}
 </style>
 </head>
 <body>
@@ -339,30 +484,33 @@ function renderHome(){
   const p = pet();
   const cards = allCards();
   let h = '<div class="topbar">'
-    + '<div class="pill">\uD83C\uDFAF '+SAVE.elo+'</div>'
+    + '<div class="pill gold">\uD83C\uDFAF Elo '+SAVE.elo+'</div>'
     + '<div class="pill">\uD83D\uDD25 '+SAVE.streak+'</div>'
     + '<div class="pill tap" data-action="coll">\uD83C\uDFC6 '+cards.unlocked.length+'/'+cards.all.length+'</div></div>';
-  h += '<h1 class="logo">\u2659\uFE0F ГАМБИТ</h1>';
+  h += '<h1 class="logo">ГАМБИТ</h1>';
+  h += '<div class="logo-knight">\u265E\uFE0F</div>';
   h += '<div class="sub">Путь гроссмейстера: допросы, бои и легендарные маты</div>';
   h += '<div class="mbanner"><span class="micon">\uD83C\uDF0D</span><div><div class="msmall">Королевство</div><div class="mtitle">Тропа противников</div></div></div>';
+  h += '<div class="path">';
   BOSSES.forEach(function(b, bi){
     const done = SAVE.beaten.indexOf(b.id) >= 0;
     const open = unlockedBoss(b);
     const cls = done ? 'done' : (open ? '' : 'locked');
-    const off = [0, 44, 76, 44, 12][bi % 5];
-    const lbl = open ? esc(b.name) : (done ? esc(b.name) : '\uD83D\uDD12 До '+b.unlock);
+    const off = [0, 52, 92, 52, 14][bi % 5];
+    const lbl = open ? esc(b.name) : (done ? esc(b.name) : '\uD83D\uDD12 '+b.unlock+' Elo');
     h += '<div class="noderow" style="margin-left:'+off+'px">'
       + '<button class="node '+cls+'" data-action="boss" data-bi="'+bi+'">'+(done?'\u2713':b.emoji)+'</button>'
-      + '<div class="nlabel">'+lbl+'<small>'+(done?'Побеждён':open?'Elo '+b.unlock:'закрыт')+'</small></div></div>';
+      + '<div class="nlabel">'+lbl+'<small>'+(done?'Побеждён':open?'открыт':'закрыт')+'</small></div></div>';
   });
+  h += '</div>';
   h += '<div class="petcard" data-action="pet">'
     + '<div class="petface">'+p.glyph+'</div>'
     + '<div><div class="petname">'+esc(p.name)+'</div><div class="petsub">'+esc(p.sub)+' · твой компаньон</div></div></div>';
   const d = SAVE.daily;
   const dailyDone = d && d.date === today() && d.done;
-  h += '<button class="btn'+(dailyDone?' ghost':'')+'" data-action="daily">'
-    + (dailyDone ? '\u2705 Дневной вызов пройден — до завтра' : '\u26A1 Один ход в день')+'</button>';
-  h += '<button class="btn ghost" data-action="coll">Просмотреть коллекцию</button>';
+  h += '<button class="btn'+(dailyDone?' done-day':'')+'" data-action="daily">'
+    + (dailyDone ? '\u2705 Дневной вызов пройден — до завтра' : '\u26A1 Один ход в день · +10 Elo')+'</button>';
+  h += '<button class="btn ghost" data-action="coll">\uD83C\uDFC6 Коллекция легенд</button>';
   h += '<button class="btn ghost" data-action="reset">\u21BB Сбросить прогресс</button>';
   app.innerHTML = h;
 }
@@ -384,12 +532,12 @@ function allCards(){
 
 function renderCollection(){
   const cs = allCards();
-  let h = '<div class="card"><h2 style="margin:0 0 4px">\uD83C\uDFC6 Коллекция</h2>'
-    + '<div class="sub" style="text-align:left">Легендарные маты и ловушки. Открываются за победы над боссами и серии дней.</div></div>';
+  let h = '<div class="card"><h2 style="margin:0 0 6px">\uD83C\uDFC6 Коллекция</h2>'
+    + '<div class="sub" style="text-align:left;margin-bottom:0">Легендарные маты и ловушки. Открываются за победы над боссами и серии дней.</div></div>';
   h += '<div class="collgrid">';
   for (const c of cs.all){
     const open = cs.unlocked.indexOf(c.id) >= 0;
-    h += '<div class="collcard'+(open?'':' locked')+'">'
+    h += '<div class="collcard'+(open?' unlocked':' locked')+'">'
       + '<div class="ci">'+(open?c.icon:'\u2753')+'</div>'
       + '<div class="ct">'+(open?esc(c.t):'???')+'</div>'
       + '<div class="cx">'+(open?esc(c.txt):'Победи босса, чтобы открыть')+'</div>'
@@ -409,7 +557,7 @@ function renderPet(){
     + '<div class="big">'+p.glyph+'</div>'
     + '<h2>'+esc(p.name)+'</h2>'
     + '<div class="sub">'+esc(p.sub)+'</div>'
-    + (next ? '<div class="sub">До следующей ступени ('+next.glyph+' '+esc(next.name)+'): '+Math.max(0, next.min - SAVE.elo)+' Elo</div>'
+    + (next ? '<div class="sub">До следующей ступени ('+next.glyph+' '+esc(next.name)+'): <b style="color:var(--gold)">'+Math.max(0, next.min - SAVE.elo)+' Elo</b></div>'
             : '<div class="sub">Максимальная ступень! Фея довольна.</div>')
     + '<div class="sub">Компаньон растёт вместе с твоим Elo — выигрывай у боссов.</div>'
     + '<button class="btn ghost" data-action="home">\u2190 Назад</button></div>';
@@ -425,7 +573,7 @@ function renderBossPreview(){
     + '<div class="bossquote">'+esc(b.quote)+'</div></div></div>'
     + '<div class="sub">'+esc(b.intro)+'</div>'
     + '<div class="sub">Допрос: '+b.tasks.length+' заданий \u2192 затем бой \u2694\uFE0F<br>'
-    + 'Победа: +'+b.win+' Elo \u00B7 Поражение: \u2212'+b.lose+' Elo</div>'
+    + 'Победа: <b style="color:var(--green)">+'+b.win+' Elo</b> \u00B7 Поражение: <b style="color:var(--red)">\u2212'+b.lose+' Elo</b></div>'
     + '<button class="btn" data-action="inter">'+(done?'\uD83D\uDD01 Реванш':'\uD83D\uDDE1 Допрошен? Поехали')+'</button>'
     + '<button class="btn ghost" data-action="home">\u2190 Назад</button></div>';
 }
@@ -449,7 +597,6 @@ function renderTask(){
       }).join('');
   } else {
     G = new Chess(t.fen);
-    S.curTask = t; S.wrong = 0;
     sel = null; lastMv = null;
     body = (t.story ? '<div class="fixstory"><span class="who">'+esc(b.name)+':</span> '+esc(t.story)+'</div>' : '')
       + '<div class="qtext">'+esc(t.hint || 'Сделай правильный ход')+'</div>'
@@ -458,7 +605,7 @@ function renderTask(){
   }
   app.innerHTML = '<div class="lessonhead">'
     + '<div class="topbar"><div class="pill">'+b.emoji+' Допрос '+(S.idx+1)+'/'+total+'</div>'
-    + '<div class="pill">\uD83C\uDFAF '+SAVE.elo+'</div></div>'
+    + '<div class="pill gold">\uD83C\uDFAF '+SAVE.elo+'</div></div>'
     + '<div class="progressbar"><div class="progressfill" style="width:'+pct+'%"></div></div></div>'
     + body;
 }
@@ -480,7 +627,7 @@ function showFb(ok, exp){
   bar.className = 'fb ' + (ok?'ok':'bad');
   bar.innerHTML = '<div class="fbtitle">'+(ok?'\u2705 Верно!':'\u274C Мимо')+'</div>'
     + '<div class="fbexp">'+esc(exp)+'</div>'
-    + '<button class="btn'+(ok?'':' red')+'" data-action="next">Дальше</button>';
+    + '<button class="btn green" data-action="next">Дальше</button>';
   document.body.appendChild(bar);
 }
 function hideFb(){ const f = document.querySelector('.fb'); if (f) f.remove(); }
@@ -557,8 +704,8 @@ function renderFight(){
   }
   app.innerHTML = '<div class="lessonhead">'
     + '<div class="topbar"><div class="pill">'+b.emoji+' Бой: '+esc(b.name)+'</div>'
-    + '<div class="pill">\uD83C\uDFAF '+SAVE.elo+'</div></div>'
-    + '<div class="progressbar"><div class="progressfill" style="width:50%; background:var(--red)"></div></div>'
+    + '<div class="pill gold">\uD83C\uDFAF '+SAVE.elo+'</div></div>'
+    + '<div class="progressbar"><div class="progressfill" style="width:50%; background:linear-gradient(90deg,var(--red),#ff9aa8)"></div></div>'
     + '<div class="bossline"><div class="bossava">'+b.emoji+'</div>'
     + '<div style="text-align:left"><div class="bossquote">'+esc(b.quote)+'</div></div></div></div>'
     + boardHTML()
@@ -567,28 +714,18 @@ function renderFight(){
 }
 
 function afterPlayerMove(){
+  lastMv = {from:null, to:null};
   if (G.game_over()) return fightOver();
   S.thinking = true;
   renderFight();
   setTimeout(function(){
     const b = boss();
     const m = aiMove(G, b);
+    if (m){ G.move(m.san); S.hist.push(m.san); }
     S.thinking = false;
-    if (m){
-      G.move(m.san);
-      S.hist.push(m.san);
-      lastMv = {from:m.from, to:m.to};
-      S.animating = true;
-      doMoveAnim(m, function(){
-        S.animating = false;
-        if (G.game_over()) return fightOver();
-        renderFight();
-      });
-    } else {
-      lastMv = {from:null, to:null};
-      if (G.game_over()) return fightOver();
-      renderFight();
-    }
+    lastMv = {from:m ? m.from : null, to:m ? m.to : null};
+    if (G.game_over()) return fightOver();
+    renderFight();
   }, 550);
 }
 
@@ -618,30 +755,47 @@ function fightOver(){
   renderFightEnd();
 }
 
+function confetti(){
+  const glyphs = ['\u2728','\uD83C\uDFC6','\u2B50','\u265B','\uD83D\uDC8E','\uD83C\uDF89'];
+  for (let i=0;i<26;i++){
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (Math.random()*100)+'vw';
+    s.style.top = (-30 - Math.random()*40)+'px';
+    s.style.animationDuration = (1.8 + Math.random()*1.6)+'s';
+    s.style.animationDelay = (Math.random()*0.6)+'s';
+    s.style.fontSize = (12 + Math.random()*16)+'px';
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 4200);
+  }
+}
+
 function renderFightEnd(){
   const b = boss();
   const e = S.ended;
   let h = '<div class="card center">';
   if (e.win){
     h += '<div class="big">\uD83C\uDFC6</div><h2>Босс побеждён!</h2>'
-      + '<div class="sub">Elo: '+(SAVE.elo - e.delta)+' \u2192 <b>'+SAVE.elo+'</b> (+'+e.delta+')</div>'
+      + '<div class="sub">Elo: '+(SAVE.elo - e.delta)+' \u2192 <b style="color:var(--gold)">'+SAVE.elo+'</b> <b style="color:var(--green)">(+'+e.delta+')</b></div>'
       + '<div class="fixstory"><span class="who">'+esc(b.name)+':</span> «Признаю. Бери трофей — карточку коллекции».</div>';
-    h += '<div class="collcard" style="margin:10px auto; max-width:240px">'
+    h += '<div class="collcard trophy-card" style="margin:12px auto; max-width:260px">'
       + '<div class="ci">'+b.card.icon+'</div><div class="ct">НОВОЕ! '+esc(b.card.t)+'</div>'
       + '<div class="cx">'+esc(b.card.txt)+'</div></div>';
   } else {
-    h += '<div class="big">\uD83D\uDC80</div><h2>'+(e.draw?'Ничья — босс устоял':'Поражение')+'</h2>'
-      + '<div class="sub">Elo: '+(SAVE.elo - e.delta)+' \u2192 <b>'+SAVE.elo+'</b> ('+e.delta+')</div>'
+    h += '<div class="big">'+(e.draw?'\uD83E\uDD1D':'\uD83D\uDC80')+'</div><h2>'+(e.draw?'Ничья — босс устоял':'Поражение')+'</h2>'
+      + '<div class="sub">Elo: '+(SAVE.elo - e.delta)+' \u2192 <b style="color:var(--gold)">'+SAVE.elo+'</b> <b style="color:var(--red)">('+e.delta+')</b></div>'
       + '<div class="fixstory"><span class="who">'+esc(b.name)+':</span> '
       + (e.draw ? '«Ничья. Скука. Не растеряйся».' : '«Как я и предсказывал. Смотри, где всё решилось».')+'</div>'
-      + '<div class="sub" style="text-align:left; font-weight:700">Ретроспектива — последние ходы:</div>'
-      + '<div class="moves">'+esc(S.hist.slice(-6).join(' \u2192 ') || 'ходов не было')+'</div>';
+      + '<div style="text-align:left; font-weight:800; font-size:13px; color:var(--muted); letter-spacing:.5px">РЕТРОСПЕКТИВА — ПОСЛЕДНИЕ ХОДЫ</div>'
+      + '<div class="moves">'+esc(S.hist.slice(-6).join('  \u2192  ') || 'ходов не было')+'</div>';
     h += boardHTML();
   }
   h += '<button class="btn" data-action="fight">\u2694\uFE0F Реванш</button>'
     + '<button class="btn ghost" data-action="home">\u2190 На тропу</button></div>';
   app.innerHTML = h;
   haptic(e.win ? 'ok' : 'bad');
+  if (e.win) confetti();
 }
 
 /* ================= Дневной вызов ================= */
@@ -659,9 +813,9 @@ function renderDaily(){
   sel = null; lastMv = null;
   S = {kind:'daily', task:t};
   app.innerHTML = '<div class="lessonhead">'
-    + '<div class="topbar"><div class="pill">\u26A1 Дневной вызов</div><div class="pill">\uD83C\uDFAF '+SAVE.elo+'</div>'
+    + '<div class="topbar"><div class="pill">\u26A1 Дневной вызов</div><div class="pill gold">\uD83C\uDFAF '+SAVE.elo+'</div>'
     + '<div class="pill">\uD83D\uDD25 '+SAVE.streak+'</div></div></div>'
-    + '<div class="qtext">Один ход в день. Решишь — +10 Elo и день в стрик \uD83D\uDD25</div>'
+    + '<div class="qtext">Один ход в день. Решишь — <b style="color:var(--gold)">+10 Elo</b> и день в стрик \uD83D\uDD25</div>'
     + boardHTML()
     + '<div class="turnhint">Ход '+(G.turn()==='w'?'белых \u2659':'чёрных \u265A')+'</div>'
     + '<button class="btn ghost" data-action="home">\u2190 Назад</button>';
@@ -674,22 +828,18 @@ function dailyDone(){
   persist();
   haptic('ok');
   app.innerHTML = '<div class="card center"><div class="big">\u26A1</div><h2>День закрыт!</h2>'
-    + '<div class="sub">+10 Elo \u00B7 Стрик: '+SAVE.streak+' дн.</div>'
-    + '<div class="fbexp">'+esc(S.task.exp)+'</div>'
+    + '<div class="sub"><b style="color:var(--green)">+10 Elo</b> \u00B7 Стрик: '+SAVE.streak+' дн.</div>'
+    + '<div class="fixstory">'+esc(S.task.exp)+'</div>'
     + '<button class="btn" data-action="home">\u2190 На тропу</button></div>';
+  confetti();
 }
 
-/* ================= Доска с анимациями ================= */
+/* ================= Доска ================= */
 function boardHTML(){
   const rows = G.board();
   let targets = [];
   if (sel) targets = G.moves({square:sel, verbose:true}).map(function(m){return m.to;});
-  let hintFrom = null, hintTo = null;
-  if (S.kind === 'inter' && S.curTask && S.curTask.from){
-    hintFrom = S.curTask.from;
-    hintTo = S.curTask.to;
-  }
-  let h = '<div class="board" id="board">';
+  let h = '<div class="board-wrap"><div class="board" id="board">';
   for (let r=0;r<8;r++){
     for (let c=0;c<8;c++){
       const sq = 'abcdefgh'[c] + (8-r);
@@ -699,127 +849,18 @@ function boardHTML(){
       if (sq === sel) cls += ' sel';
       if (targets.indexOf(sq) >= 0) cls += ' target' + (p ? ' haspiece' : '');
       if (lastMv && (sq === lastMv.from || sq === lastMv.to)) cls += ' lastmv';
-      if (sq === hintFrom) cls += ' hintfrom';
-      if (sq === hintTo) cls += ' hintto';
-      h += '<div class="'+cls+'" data-action="sq" data-sq="'+sq+'">'
+      let coords = '';
+      if (c === 0) coords += '<span class="coord rank">'+(8-r)+'</span>';
+      if (r === 7) coords += '<span class="coord file">'+'abcdefgh'[c]+'</span>';
+      h += '<div class="'+cls+'" data-action="sq" data-sq="'+sq+'">'+coords
         + (p ? '<span class="p '+p.color+'">'+GLYPH[p.type]+'</span>' : '') + '</div>';
     }
   }
-  return h + '</div>';
-}
-
-function paintBoard(){
-  const b = document.getElementById('board');
-  if (b) b.outerHTML = boardHTML();
-}
-
-function shakeBoard(){
-  const b = document.getElementById('board');
-  if (b){
-    b.classList.add('shake');
-    setTimeout(function(){ b.classList.remove('shake'); }, 400);
-  }
-}
-
-function flashCheck(){
-  if (!G || !G.in_check()) return;
-  const rows = G.board();
-  for (let r=0;r<8;r++) for (let c=0;c<8;c++){
-    const p = rows[r][c];
-    if (p && p.type==='k' && p.color===G.turn()){
-      const cell = document.querySelector('[data-sq="'+('abcdefgh'[c]+(8-r))+'"]');
-      if (cell){
-        cell.classList.add('checked');
-        setTimeout(function(){ cell.classList.remove('checked'); }, 1200);
-      }
-    }
-  }
-}
-
-/* Анимированная перерисовка доски: фигуры «летят» на новые клетки,
-   срубленные растворяются, рокировка двигает ладью вместе с королём. */
-function paintBoardAnim(moves, cap, opts){
-  opts = opts || {};
-  const boardEl = document.getElementById('board');
-  if (!boardEl){ paintBoard(); if (opts.onDone) opts.onDone(); return; }
-  const ghosts = [];
-  for (const m of moves){
-    const cell = boardEl.querySelector('[data-sq="'+m.from+'"]');
-    const piece = cell && cell.querySelector('.p');
-    if (!piece) continue;
-    const r = piece.getBoundingClientRect();
-    const g = piece.cloneNode(true);
-    g.style.position = 'fixed';
-    g.style.left = r.left+'px'; g.style.top = r.top+'px';
-    g.style.width = r.width+'px'; g.style.height = r.height+'px';
-    g.style.zIndex = 70; g.style.pointerEvents = 'none';
-    g.classList.add('ghost');
-    document.body.appendChild(g);
-    const dest = boardEl.querySelector('[data-sq="'+m.to+'"]');
-    const dr = dest.getBoundingClientRect();
-    ghosts.push({g:g, dx:dr.left-r.left, dy:dr.top-r.top});
-  }
-  let capG = null;
-  if (cap){
-    const capCell = boardEl.querySelector('[data-sq="'+cap.sq+'"]');
-    const cp = capCell && capCell.querySelector('.p');
-    if (cp){
-      const cr = cp.getBoundingClientRect();
-      capG = cp.cloneNode(true);
-      capG.style.position = 'fixed';
-      capG.style.left = cr.left+'px'; capG.style.top = cr.top+'px';
-      capG.style.width = cr.width+'px'; capG.style.height = cr.height+'px';
-      capG.style.zIndex = 60; capG.style.pointerEvents = 'none';
-      capG.classList.add('fadeout');
-      document.body.appendChild(capG);
-    }
-  }
-  paintBoard();
-  const nb = document.getElementById('board');
-  const showLater = [];
-  for (const m of moves){
-    const dest = nb.querySelector('[data-sq="'+m.to+'"] .p');
-    if (dest){ dest.style.visibility = 'hidden'; showLater.push(dest); }
-  }
-  requestAnimationFrame(function(){
-    for (const it of ghosts){
-      it.g.style.transition = 'transform 260ms cubic-bezier(.25,.8,.3,1)';
-      it.g.style.transform = 'translate('+it.dx+'px,'+it.dy+'px)';
-    }
-  });
-  setTimeout(function(){
-    for (const it of ghosts) it.g.remove();
-    if (capG) capG.remove();
-    for (const el of showLater) el.style.visibility = '';
-    flashCheck();
-    if (opts.onDone) opts.onDone();
-  }, 330);
-}
-
-/* Полный ход: король + ладья при рокировке, жертва при взятии */
-function doMoveAnim(mv, onDone){
-  const moves = [{from:mv.from, to:mv.to}];
-  if (mv.flags && (mv.flags.indexOf('k') >= 0 || mv.flags.indexOf('q') >= 0)){
-    const row = mv.color === 'w' ? '1' : '8';
-    if (mv.flags.indexOf('k') >= 0) moves.push({from:'h'+row, to:'f'+row});
-    else moves.push({from:'a'+row, to:'d'+row});
-  }
-  const cap = mv.captured ? {sq:mv.to} : null;
-  paintBoardAnim(moves, cap, {onDone:onDone});
-}
-
-/* Обратная анимация: фигура возвращается на место после промаха */
-function undoAnim(mv, cb){
-  paintBoardAnim([{from:mv.to, to:mv.from}], null, {
-    onDone:function(){
-      G.undo(); lastMv = null; paintBoard();
-      if (cb) cb();
-    }
-  });
+  return h + '</div></div>';
 }
 
 function onSq(sq){
-  if (!G || !S || S.animating) return;
+  if (!G || !S) return;
   if (S.kind === 'over') return;
   if (S.kind === 'fight' && S.thinking) return;
   const me = G.turn();
@@ -834,46 +875,19 @@ function onSq(sq){
         if (S.kind === 'fight'){
           S.hist.push(mv.san);
           lastMv = {from:mv.from, to:mv.to};
-          S.animating = true;
-          doMoveAnim(mv, function(){
-            S.animating = false;
-            if (G.game_over()) return fightOver();
-            afterPlayerMove();
-          });
+          paintBoard();
+          afterPlayerMove();
         } else if (S.kind === 'daily'){
-          const t = S.task;
-          const ok = (mv.from === t.from && mv.to === t.to) || (t.san && mv.san === t.san);
+          const ok = (mv.from === S.task.from && mv.to === S.task.to) || (S.task.san && mv.san === S.task.san);
           lastMv = {from:mv.from, to:mv.to};
-          S.animating = true;
-          if (ok){
-            doMoveAnim(mv, function(){ S.animating = false; dailyDone(); });
-          } else {
-            doMoveAnim(mv, function(){
-              S.animating = false;
-              undoAnim(mv, function(){ shakeBoard(); haptic('bad'); });
-            });
-          }
+          if (ok){ paintBoard(); dailyDone(); }
+          else { setTimeout(function(){ G.undo(); lastMv = null; paintBoard(); }, 700); haptic('bad'); }
         } else {
-          const t = S.curTask;
+          const t = boss().tasks[S.idx];
           const ok = (mv.from === t.from && mv.to === t.to) || (t.san && mv.san === t.san);
           lastMv = {from:mv.from, to:mv.to};
-          S.animating = true;
-          if (ok){
-            doMoveAnim(mv, function(){
-              S.animating = false;
-              resolve(true, t.exp);
-            });
-          } else {
-            S.wrong = (S.wrong || 0) + 1;
-            doMoveAnim(mv, function(){
-              S.animating = false;
-              let exp = t.exp;
-              if (S.wrong >= 2){
-                exp += ' 💡 Подсказка: ход ' + (t.san ? t.san : (t.from+'\u2013'+t.to).toUpperCase()) + '.';
-              }
-              undoAnim(mv, function(){ shakeBoard(); resolve(false, exp); });
-            });
-          }
+          if (ok){ paintBoard(); resolve(true, t.exp); }
+          else { setTimeout(function(){ G.undo(); lastMv = null; paintBoard(); }, 700); resolve(false, t.exp); }
         }
       }
     } else if (piece && piece.color === me){
@@ -884,6 +898,11 @@ function onSq(sq){
   } else if (piece && piece.color === me){
     sel = sq; paintBoard(); haptic('light');
   }
+}
+
+function paintBoard(){
+  const b = document.getElementById('board');
+  if (b) b.outerHTML = boardHTML();
 }
 
 /* ================= Единый клик-хендлер ================= */
